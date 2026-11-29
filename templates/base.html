@@ -1,0 +1,284 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RecallX{% endblock %}</title>
+
+  {% block theme_init %}
+  <script>
+    (function () {
+      const saved = localStorage.getItem('recallx-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  {% endblock %}
+
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <style>
+    :root {
+      --bg-page: #d9dee7;
+      --bg-nav: #4f46e5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f1d3d;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-accent: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --primary-border: #c7d2fe;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-soft-hover: #fee2e2;
+      --danger-border: #fecaca;
+      --warning-bg: #fffbeb;
+      --warning-text: #b45309;
+      --warning-border: #fde68a;
+      --msg-success-bg: #dcfce7;
+      --msg-success-text: #166534;
+      --msg-success-border: #bbf7d0;
+      --msg-error-bg: #fee2e2;
+      --msg-error-text: #991b1b;
+      --msg-error-border: #fecaca;
+      --shadow-sm: 0 1px 2px rgba(30, 41, 59, 0.08);
+      --shadow-md: 0 16px 36px rgba(30, 41, 59, 0.14);
+      --fs-title: 1.5rem;
+      --fs-section: 1rem;
+      --fs-body: 0.875rem;
+      --fs-meta: 0.75rem;
+      --control-h: 2.5rem;
+      --radius-md: 8px;
+      --radius-lg: 14px;
+      --space-section: 1.5rem;
+      --space-gap: 1rem;
+    }
+
+    :root[data-theme="dark"] {
+      --bg-page: #0b1020;
+      --bg-nav: #1e1b4b;
+      --bg-surface: #131b2e;
+      --bg-subtle: #182238;
+      --bg-hover: #1e293b;
+      --border-color: #26334d;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-accent: #818cf8;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.2);
+      --primary-border: #4338ca;
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-soft-hover: rgba(239, 68, 68, 0.24);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --warning-text: #fbbf24;
+      --warning-border: rgba(251, 191, 36, 0.35);
+      --msg-success-bg: rgba(34, 197, 94, 0.15);
+      --msg-success-text: #4ade80;
+      --msg-success-border: rgba(74, 222, 128, 0.35);
+      --msg-error-bg: rgba(239, 68, 68, 0.15);
+      --msg-error-text: #f87171;
+      --msg-error-border: rgba(248, 113, 113, 0.35);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--bg-nav);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .site-nav .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .nav-links a {
+      color: #eef2ff;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .theme-toggle-btn,
+    .nav-logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      height: 2.125rem;
+      padding: 0 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      font-family: inherit;
+      line-height: 1;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle-btn:hover,
+    .nav-logout-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-logout-form {
+      display: inline;
+      margin: 0;
+    }
+
+    .messages-wrap {
+      max-width: 1160px;
+      margin: 1rem auto 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .msg {
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 0.875rem;
+    }
+
+    .msg.success {
+      background: var(--msg-success-bg);
+      color: var(--msg-success-text);
+      border-color: var(--msg-success-border);
+    }
+
+    .msg.error {
+      background: var(--msg-error-bg);
+      color: var(--msg-error-text);
+      border-color: var(--msg-error-border);
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="{% url 'home' %}">
+      <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x="6" y="9" width="24" height="26" rx="5" fill="#f59e0b"/>
+        <rect x="10" y="4" width="24" height="26" rx="5" fill="#6366f1"/>
+        <path d="M17 17l5 5 8-9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>RecallX</span>
+    </a>
+
+    <div class="nav-links">
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'profile' %}">Profile</a>
+        <form class="nav-logout-form" method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="nav-logout-btn">Logout ({{ user.username }})</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+
+      {% block theme_toggle %}
+      <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Toggle dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+      {% endblock %}
+    </div>
+  </nav>
+
+  <main>
+    {% if messages %}
+      <div class="messages-wrap">
+        {% for message in messages %}
+          <div class="msg {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block theme_script %}
+  <script>
+    (function () {
+      const btn = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      function syncButton() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+        if (label) label.textContent = isDark ? 'Light' : 'Dark';
+        if (btn) btn.setAttribute('aria-pressed', String(isDark));
+      }
+
+      syncButton();
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('recallx-theme', next);
+          syncButton();
+        });
+      }
+    })();
+  </script>
+  {% endblock %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
