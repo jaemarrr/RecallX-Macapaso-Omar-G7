@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ heading|default:"New deck" }} — RecallX{% endblock %}
+
+{% block extra_head %}
+<style>
+  .deck-form-container {
+    max-width: 680px;
+    margin: 2rem auto 3rem;
+    padding: 0 1.25rem;
+  }
+
+  .deck-form-card {
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg, 14px);
+    box-shadow: var(--shadow-md);
+    padding: 2rem 2.25rem;
+  }
+
+  .deck-form-head {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .deck-form-head h2 {
+    margin: 0 0 0.35rem;
+    font-size: var(--fs-title, 1.5rem);
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .deck-form-head p {
+    margin: 0;
+    font-size: var(--fs-body, 0.875rem);
+    color: var(--text-muted);
+  }
+
+  .deck-field {
+    margin-bottom: 1.25rem;
+  }
+
+  .deck-label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: var(--fs-body, 0.875rem);
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .deck-req {
+    color: var(--danger);
+    margin-left: 0.2rem;
+  }
+
+  .deck-opt {
+    color: var(--text-muted);
+    font-size: var(--fs-meta, 0.75rem);
+    font-weight: 400;
+    margin-left: 0.35rem;
+  }
+
+  .deck-form-card input[type="text"],
+  .deck-form-card select,
+  .deck-form-card textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    font-size: var(--fs-body, 0.875rem);
+    font-family: inherit;
+    color: var(--text-main);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md, 8px);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  .deck-form-card select {
+    min-height: var(--control-h, 2.5rem);
+    cursor: pointer;
+  }
+
+  .deck-form-card input[type="text"]:hover,
+  .deck-form-card select:hover,
+  .deck-form-card textarea:hover {
+    border-color: var(--border-strong);
+  }
+
+  .deck-form-card input[type="text"]:focus,
+  .deck-form-card select:focus,
+  .deck-form-card textarea:focus {
+    outline: none;
+    background: var(--bg-surface);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+
+  .deck-form-card textarea {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  .deck-help {
+    margin-top: 0.35rem;
+    font-size: var(--fs-meta, 0.75rem);
+    color: var(--text-muted);
+  }
+
+  .deck-errors {
+    margin-top: 0.4rem;
+    font-size: var(--fs-meta, 0.75rem);
+    font-weight: 500;
+    color: var(--danger);
+  }
+
+  .deck-errors ul {
+    margin: 0;
+    padding-left: 1.15rem;
+  }
+
+  .deck-alert {
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    border-radius: var(--radius-md, 8px);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
+    font-size: var(--fs-body, 0.875rem);
+  }
+
+  .deck-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .deck-btn-save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-h, 2.5rem);
+    padding: 0 1.25rem;
+    border: none;
+    border-radius: var(--radius-md, 8px);
+    background: var(--primary);
+    color: #ffffff;
+    font-size: var(--fs-body, 0.875rem);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  }
+
+  .deck-btn-save:hover {
+    background: var(--primary-hover);
+    box-shadow: 0 6px 14px var(--primary-soft);
+    transform: translateY(-1px);
+  }
+
+  .deck-btn-save:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .deck-btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-h, 2.5rem);
+    padding: 0 1.15rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md, 8px);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: var(--fs-body, 0.875rem);
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .deck-btn-cancel:hover {
+    background: var(--bg-hover);
+    color: var(--text-main);
+  }
+
+  @media (max-width: 768px) {
+    .deck-form-container {
+      margin: 1.25rem auto 2.5rem;
+      padding: 0 1rem;
+    }
+
+    .deck-form-card {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .deck-actions {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .deck-btn-save,
+    .deck-btn-cancel {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="deck-form-container">
+  <div class="card deck-form-card">
+    <div class="deck-form-head">
+      <h2>{{ heading|default:"New deck" }}</h2>
+      <p>{{ subheading|default:"Give your deck a title, choose a subject, and optionally add a description." }}</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="deck-alert">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.subject }}
+
+      <div class="deck-field">
+        <label class="deck-label" for="{{ form.title.id_for_label }}">
+          {{ form.title.label }}<span class="deck-req" aria-hidden="true">*</span>
+        </label>
+        {{ form.title }}
+        {% if form.title.errors %}
+          <div class="deck-errors">{{ form.title.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="deck-field">
+        <label class="deck-label" for="{{ form.subject_choice.id_for_label }}">
+          {{ form.subject_choice.label }}<span class="deck-req" aria-hidden="true">*</span>
+        </label>
+        {{ form.subject_choice }}
+        <div class="deck-help">Pick an existing subject or choose "+ Enter a custom subject...".</div>
+        {% if form.subject_choice.errors %}
+          <div class="deck-errors">{{ form.subject_choice.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="deck-field" id="customSubjectField" style="display: none;">
+        <label class="deck-label" for="{{ form.custom_subject.id_for_label }}">
+          {{ form.custom_subject.label }}<span class="deck-req" aria-hidden="true">*</span>
+        </label>
+        {{ form.custom_subject }}
+        {% if form.custom_subject.errors %}
+          <div class="deck-errors">{{ form.custom_subject.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="deck-field">
+        <label class="deck-label" for="{{ form.description.id_for_label }}">
+          {{ form.description.label }}<span class="deck-opt">(Optional)</span>
+        </label>
+        {{ form.description }}
+        {% if form.description.errors %}
+          <div class="deck-errors">{{ form.description.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="deck-actions">
+        <a class="deck-btn-cancel" href="{% url 'student_dashboard' %}">Cancel</a>
+        <button class="deck-btn-save" type="submit">{{ submit_label|default:"Save" }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const selectEl = document.getElementById('{{ form.subject_choice.id_for_label }}');
+    const customField = document.getElementById('customSubjectField');
+    const customInput = document.getElementById('{{ form.custom_subject.id_for_label }}');
+
+    function toggleCustomSubject() {
+      if (!selectEl || !customField) return;
+      const showCustom = selectEl.value === '__custom__';
+      customField.style.display = showCustom ? 'block' : 'none';
+      if (showCustom && customInput && !customInput.value.trim()) {
+        customInput.focus();
+      }
+    }
+
+    if (selectEl) {
+      selectEl.addEventListener('change', toggleCustomSubject);
+      toggleCustomSubject();
+    }
+  })();
+</script>
+{% endblock %}
