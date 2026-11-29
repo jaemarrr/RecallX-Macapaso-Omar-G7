@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Study: {{ session.deck.title }}{% endblock %}
+
+{% block content %}
+  <div class="study-container">
+    <div class="page-head study-head">
+      <h2>{{ session.deck.title }}</h2>
+      <span class="muted">Card <strong>{{ done|add:1 }}</strong> of {{ total }}</span>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" data-width="{{ done }}/{{ total }}"></div>
+    </div>
+
+    <div class="card flash study-card">
+      <div><strong>{{ answer.card.question|linebreaksbr }}</strong></div>
+
+      {% if answer.card.hint and not reveal %}
+        <p class="muted study-hint">
+          <small>Hint: {{ answer.card.hint }}</small>
+        </p>
+      {% endif %}
+
+      {% if reveal %}
+        <hr class="study-divider">
+        <div class="study-answer">{{ answer.card.answer|linebreaksbr }}</div>
+      {% endif %}
+    </div>
+
+    <div class="row study-actions">
+      {% if reveal %}
+        <form method="post" action="{% url 'study_answer' session.pk %}" class="row study-form">
+          {% csrf_token %}
+          <button class="btn good" name="result" value="correct" type="submit">I got it</button>
+          <button class="btn danger" name="result" value="wrong" type="submit">I missed it</button>
+        </form>
+      {% else %}
+        <a class="btn" href="?reveal=1">Show answer</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    .study-container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .study-head {
+      margin-bottom: 0.5rem;
+    }
+
+    .study-card {
+      margin-top: 1rem;
+    }
+
+    .study-hint {
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+    }
+
+    .study-divider {
+      width: 100%;
+      border: 0;
+      border-top: 1px dashed var(--border);
+      margin: 1.25rem 0;
+    }
+
+    .study-answer {
+      font-size: 1.15rem;
+    }
+
+    .study-actions {
+      justify-content: center;
+    }
+
+    .study-form {
+      margin: 0;
+    }
+  </style>
+
+  <script>
+    document.querySelectorAll('.progress-bar[data-width]').forEach(function (el) {
+      var parts = el.getAttribute('data-width').split('/');
+      var current = parseFloat(parts[0]);
+      var total = parseFloat(parts[1]);
+      var percent = total > 0 ? Math.min(100, Math.max(0, (current / total) * 100)) : 0;
+      el.style.width = percent + '%';
+    });
+  </script>
+{% endblock %}
