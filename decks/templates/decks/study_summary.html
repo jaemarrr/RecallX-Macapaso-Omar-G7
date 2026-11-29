@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Session summary{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <div class="page-head">
+      <div>
+        <span class="badge ok" style="margin-bottom: .4rem;">Session complete</span>
+        <h2>{{ session.deck.title }}</h2>
+      </div>
+      <div style="text-align: right;">
+        <div class="stat">{{ session.correct }}/{{ session.total }}</div>
+        <span class="muted">{{ session.score_percent }}% accuracy</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <a class="btn" href="{% url 'student_dashboard' %}">Back to dashboard</a>
+      <a class="btn secondary" href="{% url 'deck_detail' session.deck.pk %}">View deck</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Question</th>
+          <th style="text-align: right;">Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ans in answers %}
+          <tr>
+            <td>{{ ans.card.question|truncatechars:80 }}</td>
+            <td style="text-align: right;">
+              {% if ans.was_correct %}
+                <span class="badge ok">Correct</span>
+              {% elif ans.was_correct is False %}
+                <span class="badge" style="background: #fee2e2; color: #991b1b;">Missed</span>
+              {% else %}
+                <span class="badge">Skipped</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="2">
+              <div class="empty">No answers recorded in this session.</div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
