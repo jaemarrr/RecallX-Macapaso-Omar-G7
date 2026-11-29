@@ -1,0 +1,837 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  .admin-wrap,
+  .admin-wrap *,
+  .admin-wrap *::before,
+  .admin-wrap *::after,
+  .modal-backdrop,
+  .modal-backdrop *,
+  .modal-backdrop *::before,
+  .modal-backdrop *::after {
+    box-sizing: border-box;
+  }
+
+  .admin-wrap {
+    max-width: 1160px;
+    margin: 2rem auto;
+    padding: 0 var(--space-section);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: var(--fs-body);
+    line-height: 1.45;
+    color: var(--text-main);
+  }
+
+  .admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-gap);
+    padding-bottom: var(--space-gap);
+    margin-bottom: var(--space-section);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .admin-title {
+    font-size: var(--fs-title);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    margin: 0 0 0.25rem 0;
+  }
+
+  .admin-subtitle {
+    margin: 0;
+    font-size: var(--fs-body);
+    color: var(--text-muted);
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-gap);
+    margin-bottom: var(--space-section);
+  }
+
+  .kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-section);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-accent);
+  }
+
+  .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
+  .kpi-label {
+    font-size: var(--fs-meta);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .kpi-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .kpi-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    stroke-width: 2;
+  }
+
+  .ic-users { background: rgba(79, 70, 229, 0.14); color: var(--primary-accent); }
+  .ic-decks { background: rgba(124, 58, 237, 0.14); color: #7c3aed; }
+  .ic-cards { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+  .ic-sessions { background: rgba(168, 85, 247, 0.14); color: #a855f7; }
+
+  .kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Toolbar */
+  .table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-gap);
+    margin-bottom: var(--space-gap);
+  }
+
+  .table-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .table-heading h3 {
+    margin: 0;
+    font-size: var(--fs-section);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-main);
+  }
+
+  .total-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    font-size: var(--fs-meta);
+    font-weight: 600;
+    padding: 0 0.625rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  @media (max-width: 640px) {
+    .toolbar-actions {
+      flex-wrap: wrap;
+      width: 100%;
+    }
+  }
+
+  .search-box {
+    position: relative;
+    width: 250px;
+  }
+
+  @media (max-width: 640px) {
+    .search-box {
+      width: 100%;
+    }
+  }
+
+  .search-box svg {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1rem;
+    height: 1rem;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .search-input,
+  .filter-select {
+    height: var(--control-h);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-body);
+    font-family: inherit;
+    padding: 0 0.875rem;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .search-input {
+    width: 100%;
+    padding-left: 2.25rem;
+  }
+
+  .filter-select {
+    min-width: 155px;
+    cursor: pointer;
+  }
+
+  .search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search-input:focus,
+  .filter-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+
+  .search-input:focus-visible,
+  .filter-select:focus-visible,
+  .btn-reset:focus-visible,
+  .btn-view:focus-visible,
+  .btn-delete:focus-visible,
+  .btn-cancel:focus-visible,
+  .btn-confirm-delete:focus-visible,
+  .deck-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .btn-reset {
+    height: var(--control-h);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    font-family: inherit;
+    padding: 0 0.95rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .btn-reset:hover {
+    color: var(--text-main);
+    background: var(--bg-hover);
+  }
+
+  /* Table */
+  .table-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  thead {
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  th {
+    padding: 0.875rem 1.25rem;
+    font-size: var(--fs-meta);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  th.sortable {
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  th.sortable:hover {
+    color: var(--text-main);
+  }
+
+  .sort-indicator {
+    display: inline-block;
+    margin-left: 0.3rem;
+    opacity: 0.5;
+    font-size: 0.7rem;
+  }
+
+  th[aria-sort] .sort-indicator {
+    opacity: 1;
+    color: var(--primary-accent);
+  }
+
+  td {
+    padding: 0.95rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: var(--fs-body);
+    color: var(--text-main);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr.deck-row:hover {
+    background: var(--bg-hover);
+  }
+
+  .deck-title-cell {
+    max-width: 320px;
+  }
+
+  .deck-link {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--primary-hover);
+    text-decoration: none;
+    border-radius: 4px;
+  }
+
+  html[data-theme="light"] .deck-link {
+    color: var(--primary);
+  }
+
+  .deck-link:hover {
+    text-decoration: underline;
+  }
+
+  .owner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 1.75rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    padding: 0 0.65rem 0 0.35rem;
+    border-radius: 999px;
+    font-size: var(--fs-meta);
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .owner-avatar {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+  }
+
+  .badge-cards {
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    background: var(--primary-soft);
+    color: var(--primary-hover);
+    border: 1px solid var(--primary-border);
+    font-weight: 600;
+    font-size: var(--fs-meta);
+    padding: 0 0.6rem;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html[data-theme="light"] .badge-cards:not(.badge-empty) {
+    color: var(--primary);
+  }
+
+  .badge-empty {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border-color: var(--warning-border);
+  }
+
+  .date-text {
+    color: var(--text-muted);
+    font-size: var(--fs-meta);
+    white-space: nowrap;
+  }
+
+  .action-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-view,
+  .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.125rem;
+    padding: 0 0.85rem;
+    font-size: var(--fs-meta);
+    font-weight: 600;
+    font-family: inherit;
+    line-height: 1;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .btn-view {
+    color: var(--text-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-view:hover {
+    border-color: var(--primary);
+    color: var(--text-main);
+  }
+
+  .btn-delete {
+    color: var(--danger);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+  }
+
+  .btn-delete:hover {
+    background: var(--danger-soft-hover);
+  }
+
+  .empty-row td {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-gap);
+    z-index: 1000;
+    color: var(--text-main);
+  }
+
+  .modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    max-width: 420px;
+    width: 100%;
+    padding: var(--space-section);
+    box-shadow: var(--shadow-md);
+  }
+
+  .modal-box h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: var(--fs-section);
+    font-weight: 700;
+  }
+
+  .modal-box p {
+    margin: 0 0 var(--space-section) 0;
+    font-size: var(--fs-body);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.625rem;
+  }
+
+  .btn-cancel,
+  .btn-confirm-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--control-h);
+    padding: 0 1rem;
+    border-radius: var(--radius-md);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    font-family: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .btn-cancel {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+  }
+
+  .btn-confirm-delete {
+    border: none;
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  .btn-confirm-delete:hover {
+    background: #b91c1c;
+  }
+</style>
+
+<div class="admin-wrap" id="adminWrap">
+  <header class="admin-header">
+    <div>
+      <h2 class="admin-title">Admin Dashboard</h2>
+      <p class="admin-subtitle">Monitor user growth, deck inventory, and study session activity.</p>
+    </div>
+  </header>
+
+  <section class="kpi-grid" aria-label="Platform statistics">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Total Users</span>
+        <span class="kpi-icon ic-users" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">{{ user_count }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Total Decks</span>
+        <span class="kpi-icon ic-decks" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">{{ deck_count }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Flashcards</span>
+        <span class="kpi-icon ic-cards" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">{{ card_count }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Study Sessions</span>
+        <span class="kpi-icon ic-sessions" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value">{{ session_count }}</div>
+    </div>
+  </section>
+
+  <section aria-label="All decks">
+    <div class="table-toolbar">
+      <div class="table-heading">
+        <h3>All Decks</h3>
+        <span class="total-badge" id="visibleCount">0</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="deckSearch" class="search-input" placeholder="Search deck or owner..." aria-label="Search decks">
+        </div>
+
+        <select id="cardFilter" class="filter-select" aria-label="Filter by card count">
+          <option value="all">All decks</option>
+          <option value="populated">Has cards (&gt; 0)</option>
+          <option value="empty">Empty (0 cards)</option>
+        </select>
+
+        <button type="button" id="resetFiltersBtn" class="btn-reset" style="display: none;">Reset</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table id="decksTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="title" tabindex="0" role="columnheader" aria-sort="none">Deck <span class="sort-indicator">↕</span></th>
+              <th class="sortable" data-sort="owner" tabindex="0" role="columnheader" aria-sort="none">Owner <span class="sort-indicator">↕</span></th>
+              <th class="sortable" data-sort="cards" tabindex="0" role="columnheader" aria-sort="none">Cards <span class="sort-indicator">↕</span></th>
+              <th class="sortable" data-sort="updated" tabindex="0" role="columnheader" aria-sort="none">Updated <span class="sort-indicator">↕</span></th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="decksBody">
+            {% for d in decks %}
+            <tr class="deck-row"
+                data-title="{{ d.title|lower }}"
+                data-owner="{{ d.owner.username|lower }}"
+                data-cards="{{ d.total }}"
+                data-updated="{{ d.updated_at|date:'U' }}">
+              <td class="deck-title-cell">
+                <a class="deck-link" href="{% url 'deck_detail' d.pk %}" title="{{ d.title }}">{{ d.title }}</a>
+              </td>
+              <td>
+                <span class="owner-chip">
+                  <span class="owner-avatar" aria-hidden="true">{{ d.owner.username|slice:":1" }}</span>
+                  {{ d.owner.username }}
+                </span>
+              </td>
+              <td>
+                {% if d.total == 0 %}
+                  <span class="badge-cards badge-empty">0 cards</span>
+                {% else %}
+                  <span class="badge-cards">{{ d.total }} card{{ d.total|pluralize }}</span>
+                {% endif %}
+              </td>
+              <td class="date-text" title="{{ d.updated_at|date:'M d, Y H:i' }}">
+                {{ d.updated_at|date:"M d, Y" }}
+              </td>
+              <td style="text-align: right;">
+                <div class="action-group">
+                  <a class="btn-view" href="{% url 'deck_detail' d.pk %}">View</a>
+                  <button type="button"
+                          class="btn-delete"
+                          data-delete-url="{% url 'deck_delete' d.pk %}"
+                          data-deck-title="{{ d.title }}">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr class="empty-row" id="initialEmptyRow">
+              <td colspan="5">No decks have been created yet.</td>
+            </tr>
+            {% endfor %}
+            <tr class="empty-row" id="noMatchRow" style="display: none;">
+              <td colspan="5">No decks match your current search or filter.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Safe Delete Confirmation Modal -->
+<div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+  <div class="modal-box">
+    <h4 id="modalTitle">Delete Deck?</h4>
+    <p id="modalDesc">Are you sure you want to delete <strong id="modalDeckName"></strong>? All flashcards inside this deck will be permanently removed.</p>
+    <form method="post" id="deleteDeckForm" action="">
+      {% csrf_token %}
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelDeleteBtn">Cancel</button>
+        <button type="submit" class="btn-confirm-delete" id="confirmDeleteBtn">Delete Deck</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById("deckSearch");
+    const cardFilter = document.getElementById("cardFilter");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    const tbody = document.getElementById("decksBody");
+    const visibleCount = document.getElementById("visibleCount");
+    const noMatchRow = document.getElementById("noMatchRow");
+    const headers = document.querySelectorAll("th.sortable");
+
+    const modal = document.getElementById("deleteModal");
+    const modalDeckName = document.getElementById("modalDeckName");
+    const deleteForm = document.getElementById("deleteDeckForm");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+    let lastTriggerEl = null;
+
+    function getRows() {
+      return Array.from(tbody.querySelectorAll("tr.deck-row"));
+    }
+
+    function applyFilters() {
+      const query = searchInput.value.toLowerCase().trim();
+      const filter = cardFilter.value;
+      const rows = getRows();
+      let shown = 0;
+
+      rows.forEach((row) => {
+        const title = row.dataset.title || "";
+        const owner = row.dataset.owner || "";
+        const cards = parseInt(row.dataset.cards || "0", 10);
+
+        const matchesText = !query || title.includes(query) || owner.includes(query);
+        const matchesCards =
+          filter === "all" ||
+          (filter === "populated" && cards > 0) ||
+          (filter === "empty" && cards === 0);
+
+        const isVisible = matchesText && matchesCards;
+        row.style.display = isVisible ? "" : "none";
+        if (isVisible) shown++;
+      });
+
+      if (visibleCount) visibleCount.textContent = shown;
+      if (resetFiltersBtn) {
+        resetFiltersBtn.style.display = (query || filter !== "all") ? "" : "none";
+      }
+      if (noMatchRow && rows.length > 0) {
+        noMatchRow.style.display = shown === 0 ? "" : "none";
+      }
+    }
+
+    function sortColumn(th) {
+      const key = th.dataset.sort;
+      const currentDir = th.getAttribute("aria-sort") === "ascending" ? "desc" : "asc";
+
+      headers.forEach((h) => {
+        h.setAttribute("aria-sort", "none");
+        h.querySelector(".sort-indicator").textContent = "↕";
+      });
+
+      th.setAttribute("aria-sort", currentDir === "asc" ? "ascending" : "descending");
+      th.querySelector(".sort-indicator").textContent = currentDir === "asc" ? "↑" : "↓";
+
+      const rows = getRows();
+      rows.sort((a, b) => {
+        if (key === "cards" || key === "updated") {
+          const valA = Number(a.dataset[key] || 0);
+          const valB = Number(b.dataset[key] || 0);
+          return currentDir === "asc" ? valA - valB : valB - valA;
+        }
+        const valA = a.dataset[key] || "";
+        const valB = b.dataset[key] || "";
+        return currentDir === "asc"
+          ? valA.localeCompare(valB)
+          : valB.localeCompare(valA);
+      });
+
+      rows.forEach((row) => tbody.insertBefore(row, noMatchRow));
+    }
+
+    headers.forEach((th) => {
+      th.addEventListener("click", () => sortColumn(th));
+      th.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          sortColumn(th);
+        }
+      });
+    });
+
+    searchInput?.addEventListener("input", applyFilters);
+    cardFilter?.addEventListener("change", applyFilters);
+    resetFiltersBtn?.addEventListener("click", () => {
+      searchInput.value = "";
+      cardFilter.value = "all";
+      applyFilters();
+      searchInput.focus();
+    });
+
+    document.querySelectorAll(".btn-delete").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lastTriggerEl = btn;
+        modalDeckName.textContent = `"${btn.dataset.deckTitle}"`;
+        deleteForm.action = btn.dataset.deleteUrl;
+        modal.classList.add("is-open");
+        cancelDeleteBtn.focus();
+      });
+    });
+
+    function closeModal() {
+      modal.classList.remove("is-open");
+      if (lastTriggerEl) {
+        lastTriggerEl.focus();
+        lastTriggerEl = null;
+      }
+    }
+
+    cancelDeleteBtn?.addEventListener("click", closeModal);
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!modal.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "Tab") {
+        const focusables = modal.querySelectorAll("button");
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    applyFilters();
+  })();
+</script>
+{% endblock %}

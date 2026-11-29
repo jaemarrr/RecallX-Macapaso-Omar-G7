@@ -1,0 +1,582 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<style>
+  .profile-wrap {
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-hover: #e2e8f0;
+    --border-color: #cbd5e1;
+    --text-main: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #eef2ff;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.14);
+    --radius-lg: 14px;
+    --radius-md: 8px;
+
+    max-width: 920px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-main);
+  }
+
+  :root[data-theme="dark"] .profile-wrap,
+  [data-theme="dark"] .profile-wrap {
+    --bg-surface: #131b2e;
+    --bg-subtle: #182238;
+    --bg-hover: #1e293b;
+    --border-color: #26334d;
+    --text-main: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-hover: #818cf8;
+    --primary-soft: rgba(99, 102, 241, 0.18);
+    --danger: #f87171;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+    --danger-border: rgba(248, 113, 113, 0.35);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 16px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Page Header */
+  .profile-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .profile-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 0 0 0.25rem 0;
+    color: var(--text-main);
+  }
+
+  .profile-subtitle {
+    margin: 0;
+    font-size: 0.925rem;
+    color: var(--text-muted);
+  }
+
+  /* Profile Hero Card */
+  .profile-hero {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-banner {
+    height: 92px;
+    background: linear-gradient(120deg, var(--primary) 0%, #7c3aed 100%);
+  }
+
+  .hero-body {
+    padding: 0 1.75rem 1.5rem 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: -44px;
+  }
+
+  .identity-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.15rem;
+  }
+
+  .avatar-frame {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 4px solid var(--bg-surface);
+    background: var(--primary-soft);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .avatar-fallback {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  /* Push name & badges below the banner edge onto the card surface */
+  .identity-meta {
+    padding-top: 48px;
+    color: var(--text-main);
+  }
+
+  .identity-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 0.3rem 0;
+    line-height: 1.2;
+    color: var(--text-main);
+  }
+
+  .identity-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.18rem 0.65rem;
+    border-radius: 999px;
+  }
+
+  .preview-pill {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+  }
+
+  .preview-pill.is-visible {
+    display: inline-flex;
+  }
+
+  .preview-clear {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 0.2rem;
+  }
+
+  /* Form Card */
+  .form-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1.75rem;
+    color: var(--text-main);
+  }
+
+  .form-section + .form-section {
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 650;
+    margin: 0 0 0.25rem 0;
+    color: var(--text-main);
+  }
+
+  .section-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0 0 1.25rem 0;
+  }
+
+  .fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem 1.25rem;
+  }
+
+  @media (max-width: 640px) {
+    .fields-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field-group.is-full {
+    grid-column: 1 / -1;
+  }
+
+  .field-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .field-control input[type="text"],
+  .field-control input[type="email"],
+  .field-control input[type="url"],
+  .field-control input[type="number"],
+  .field-control input[type="date"],
+  .field-control input[type="tel"],
+  .field-control input[type="password"],
+  .field-control select,
+  .field-control textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    font-family: inherit;
+    padding: 0.58rem 0.8rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .field-control textarea {
+    min-height: 96px;
+    resize: vertical;
+  }
+
+  .field-control input:focus-visible,
+  .field-control select:focus-visible,
+  .field-control textarea:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+
+  /* ClearableFileInput clean layout */
+  .field-control.is-file {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+  }
+
+  .field-control.is-file br {
+    display: none;
+  }
+
+  .field-control.is-file a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+    word-break: break-all;
+  }
+
+  .field-control.is-file a:hover {
+    text-decoration: underline;
+  }
+
+  .field-control.is-file input[type="checkbox"] {
+    width: auto;
+    height: auto;
+    margin: 0 0.35rem 0 0;
+    vertical-align: middle;
+    accent-color: var(--danger);
+  }
+
+  .field-control.is-file label[for$="-clear_id"] {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-right: 0.5rem;
+    cursor: pointer;
+  }
+
+  .field-control input[type="file"] {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.7rem;
+    cursor: pointer;
+  }
+
+  .field-control input[type="file"]::file-selector-button {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0.35rem 0.75rem;
+    margin-right: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .field-control input[type="file"]::file-selector-button:hover {
+    background: var(--bg-hover);
+  }
+
+  .field-help {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* Errors */
+  .alert-banner {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .errorlist {
+    list-style: none;
+    margin: 0.15rem 0 0 0;
+    padding: 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--danger);
+  }
+
+  .has-error .field-control input,
+  .has-error .field-control select,
+  .has-error .field-control textarea {
+    border-color: var(--danger);
+  }
+
+  /* Footer Actions */
+  .form-footer {
+    margin-top: 1.75rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  .btn-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0.62rem 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-save:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-save:active {
+    transform: translateY(1px);
+  }
+
+  .btn-save:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+</style>
+
+<div class="profile-wrap">
+  <header class="profile-header">
+    <h2 class="profile-title">My Profile</h2>
+    <p class="profile-subtitle">Manage your personal details, avatar, and account preferences.</p>
+  </header>
+
+  <!-- Profile Overview Card -->
+  <section class="profile-hero" aria-label="Profile summary">
+    <div class="hero-banner"></div>
+    <div class="hero-body">
+      <div class="identity-group">
+        <div class="avatar-frame" id="avatarFrame">
+          {% if user.profile.avatar %}
+            <img id="avatarPreview"
+                 src="{{ user.profile.avatar.url }}"
+                 data-original-src="{{ user.profile.avatar.url }}"
+                 alt="{{ user.get_full_name|default:user.username }}'s avatar">
+          {% else %}
+            <img id="avatarPreview" src="" data-original-src="" alt="Avatar preview" style="display: none;">
+            <span class="avatar-fallback" id="avatarFallback">
+              {{ user.first_name|default:user.username|slice:":1" }}
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="identity-meta">
+          <h3 class="identity-name">{{ user.get_full_name|default:user.username }}</h3>
+          <div class="identity-sub">
+            <span>@{{ user.username }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span class="role-badge">{{ user.profile.get_role_display }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-pill" id="previewIndicator">
+        <span>New avatar selected</span>
+        <button type="button" class="preview-clear" id="clearAvatarBtn" title="Remove selected image">Undo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Edit Details Card -->
+  <section class="form-card" aria-label="Update profile details">
+    {% if user_form.non_field_errors or profile_form.non_field_errors %}
+      <div class="alert-banner" role="alert">
+        {{ user_form.non_field_errors }}
+        {{ profile_form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate id="profileForm">
+      {% csrf_token %}
+
+      <!-- User Form Section -->
+      <div class="form-section">
+        <h3 class="section-title">Account Information</h3>
+        <p class="section-desc">Basic details associated with your login account.</p>
+
+        <div class="fields-grid">
+          {% for f in user_form %}
+            <div class="field-group {% if f.errors %}has-error{% endif %} {% if f.field.widget.input_type == 'textarea' %}is-full{% endif %}">
+              <label class="field-label" for="{{ f.id_for_label }}">{{ f.label }}</label>
+              <div class="field-control">{{ f }}</div>
+              {% if f.help_text %}
+                <p class="field-help">{{ f.help_text|safe }}</p>
+              {% endif %}
+              {{ f.errors }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Profile Form Section -->
+      {% if profile_form %}
+      <div class="form-section">
+        <h3 class="section-title">Profile Settings</h3>
+        <p class="section-desc">Customize how others see you on the platform.</p>
+
+        <div class="fields-grid">
+          {% for f in profile_form %}
+            <div class="field-group {% if f.errors %}has-error{% endif %} {% if f.field.widget.input_type == 'file' or f.field.widget.input_type == 'textarea' %}is-full{% endif %}">
+              <label class="field-label" for="{{ f.id_for_label }}">{{ f.label }}</label>
+              <div class="field-control {% if f.field.widget.input_type == 'file' %}is-file{% endif %}">{{ f }}</div>
+              {% if f.help_text %}
+                <p class="field-help">{{ f.help_text|safe }}</p>
+              {% endif %}
+              {{ f.errors }}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="form-footer">
+        <button class="btn-save" type="submit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script>
+  (function () {
+    const fileInput = document.querySelector('#profileForm input[type="file"]');
+    const avatarPreview = document.getElementById("avatarPreview");
+    const avatarFallback = document.getElementById("avatarFallback");
+    const previewIndicator = document.getElementById("previewIndicator");
+    const clearAvatarBtn = document.getElementById("clearAvatarBtn");
+
+    if (!fileInput || !avatarPreview) return;
+
+    const originalSrc = avatarPreview.dataset.originalSrc || "";
+
+    fileInput.addEventListener("change", function () {
+      const file = this.files && this.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        avatarPreview.src = e.target.result;
+        avatarPreview.style.display = "block";
+        if (avatarFallback) avatarFallback.style.display = "none";
+        if (previewIndicator) previewIndicator.classList.add("is-visible");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearAvatarBtn?.addEventListener("click", function () {
+      fileInput.value = "";
+      if (originalSrc) {
+        avatarPreview.src = originalSrc;
+        avatarPreview.style.display = "block";
+        if (avatarFallback) avatarFallback.style.display = "none";
+      } else {
+        avatarPreview.src = "";
+        avatarPreview.style.display = "none";
+        if (avatarFallback) avatarFallback.style.display = "flex";
+      }
+      previewIndicator.classList.remove("is-visible");
+    });
+  })();
+</script>
+{% endblock %}
