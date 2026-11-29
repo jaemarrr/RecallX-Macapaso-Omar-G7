@@ -1,6 +1,5 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -33,12 +32,7 @@ def deck_create(request):
             messages.success(request, f'Deck "{deck.title}" created. Add your first flashcard!')
             return redirect('deck_detail', pk=deck.pk)
         messages.error(request, 'Could not create the deck. Check the errors below.')
-    return render(request, 'decks/deck_form.html', {
-        'form': form,
-        'heading': 'New deck',
-        'subheading': 'Give your deck a title, choose a subject, and optionally add a description.',
-        'submit_label': 'Save',
-    })
+    return render(request, 'decks/deck_form.html', {'form': form, 'heading': 'New deck'})
 
 
 @login_required
@@ -65,12 +59,7 @@ def deck_update(request, pk):
             messages.success(request, 'Deck updated.')
             return redirect('deck_detail', pk=deck.pk)
         messages.error(request, 'Could not update the deck. Check the errors below.')
-    return render(request, 'decks/deck_form.html', {
-        'form': form,
-        'heading': 'Edit deck',
-        'subheading': 'Update your deck title, subject, or description.',
-        'submit_label': 'Save changes',
-    })
+    return render(request, 'decks/deck_form.html', {'form': form, 'heading': 'Edit deck'})
 
 
 @login_required
@@ -145,10 +134,10 @@ def card_delete(request, pk):
 @require_POST
 def study_start(request, deck_pk):
     deck = _own_deck(request, deck_pk)
+    due = list(deck.due_cards().order_by('box', 'next_review')[:20])
     if not deck.cards.exists():
         messages.error(request, 'Add at least one flashcard before studying.')
         return redirect('deck_detail', pk=deck.pk)
-    due = list(deck.due_cards().order_by('box', 'next_review')[:20])
     if not due:
         messages.success(request, 'Nothing is due in this deck right now. Come back later!')
         return redirect('deck_detail', pk=deck.pk)
@@ -177,31 +166,17 @@ def study_session(request, pk):
 @role_required(STUDENT)
 @require_POST
 def study_answer(request, pk):
+    session = get_object_or_404(StudySession, pk=pk, user=request.user, completed_at__isnull=True)
+    current = session.next_answer()
     result = request.POST.get('result')
-    if result not in ('correct', 'wrong'):
+    if current is None or result not in ('correct', 'wrong'):
         messages.error(request, 'Invalid answer submitted.')
-        return redirect('study_session', pk=pk)
-
-    with transaction.atomic():
-        session = get_object_or_404(StudySession, pk=pk, user=request.user, completed_at__isnull=True)
-        current = (
-            session.answers.select_for_update()
-            .filter(was_correct__isnull=True)
-            .select_related('card')
-            .order_by('id')
-            .first()
-        )
-        if current is None:
-            session.completed_at = timezone.now()
-            session.save()
-            return redirect('study_summary', pk=session.pk)
-
-        correct = result == 'correct'
-        current.was_correct = correct
-        current.answered_at = timezone.now()
-        current.save()
-        current.card.record_answer(correct)
-
+        return redirect('study_session', pk=session.pk)
+    correct = result == 'correct'
+    current.was_correct = correct
+    current.answered_at = timezone.now()
+    current.save()
+    current.card.record_answer(correct)
     return redirect('study_session', pk=session.pk)
 
 

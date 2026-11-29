@@ -1,40 +1,9 @@
-{% extends 'base.html' %}
-
-{% block title %}{{ heading }}{% endblock %}
-
+{% extends 'base.html' %}{% block title %}{{ heading }}{% endblock %}
 {% block content %}
-  <div class="card">
-    <div class="page-head">
-      <div>
-        <h2>{{ heading }}</h2>
-        <span class="muted">Deck: {{ deck.title }}</span>
-      </div>
-    </div>
-
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {{ form.non_field_errors }}
-
-      {% for field in form %}
-        <div class="field">
-          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-          {{ field }}
-          {% if field.help_text %}
-            <small>{{ field.help_text }}</small>
-          {% endif %}
-          {{ field.errors }}
-        </div>
-      {% endfor %}
-
-      <div class="row">
-        <button class="btn" type="submit">Save</button>
-        {% if not form.instance.pk %}
-          <button class="btn good" type="submit" name="save_another" value="1">
-            Save &amp; add another
-          </button>
-        {% endif %}
-        <a class="btn secondary" href="{% url 'deck_detail' deck.pk %}">Cancel</a>
-      </div>
-    </form>
-  </div>
+<div class="card"><h2>{{ heading }} <span class="muted">&middot; {{ deck.title }}</span></h2>
+<form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form %}<div class="field"><label>{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+<button class="btn" type="submit">Save</button>
+{% if not form.instance.pk %}<button class="btn good" type="submit" name="save_another" value="1">Save &amp; add another</button>{% endif %}
+<a class="btn secondary" href="{% url 'deck_detail' deck.pk %}">Cancel</a></form></div>
 {% endblock %}
