@@ -1,7 +1,8 @@
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import models
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models, transaction
 from django.utils import timezone
 
 # Leitner box -> days until the card is due again after a correct answer
@@ -10,7 +11,11 @@ MAX_CARDS_PER_DECK = 200
 
 
 class Deck(models.Model):
-    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='decks')
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='decks',
+    )
     title = models.CharField(max_length=100)
     subject = models.CharField(max_length=100, blank=True)
     description = models.TextField(blank=True)
@@ -19,7 +24,12 @@ class Deck(models.Model):
 
     class Meta:
         ordering = ['-updated_at']
-        constraints = [models.UniqueConstraint(fields=['owner', 'title'], name='unique_deck_title_per_owner')]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['owner', 'title'],
+                name='unique_deck_title_per_owner',
+            )
+        ]
 
     def __str__(self):
         return self.title
@@ -29,11 +39,18 @@ class Deck(models.Model):
 
 
 class Flashcard(models.Model):
-    deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name='cards')
+    deck = models.ForeignKey(
+        Deck,
+        on_delete=models.CASCADE,
+        related_name='cards',
+    )
     question = models.TextField()
     answer = models.TextField()
     hint = models.CharField(max_length=200, blank=True)
-    box = models.PositiveSmallIntegerField(default=1)
+    box = models.PositiveSmallIntegerField(
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+    )
     next_review = models.DateField(default=timezone.localdate)
     times_correct = models.PositiveIntegerField(default=0)
     times_wrong = models.PositiveIntegerField(default=0)
@@ -47,20 +64,29 @@ class Flashcard(models.Model):
 
     def record_answer(self, correct):
         today = timezone.localdate()
-        if correct:
-            self.box = min(self.box + 1, 5)
-            self.times_correct += 1
-            self.next_review = today + timedelta(days=BOX_INTERVALS[self.box])
-        else:
-            self.box = 1
-            self.times_wrong += 1
-            self.next_review = today
-        self.save()
+        with transaction.atomic():
+            if correct:
+                self.box = min(self.box + 1, 5)
+                self.times_correct += 1
+                self.next_review = today + timedelta(days=BOX_INTERVALS[self.box])
+            else:
+                self.box = 1
+                self.times_wrong += 1
+                self.next_review = today
+            self.save(update_fields=['box', 'times_correct', 'times_wrong', 'next_review'])
 
 
 class StudySession(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='study_sessions')
-    deck = models.ForeignKey(Deck, on_delete=models.CASCADE, related_name='sessions')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='study_sessions',
+    )
+    deck = models.ForeignKey(
+        Deck,
+        on_delete=models.CASCADE,
+        related_name='sessions',
+    )
     started_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
@@ -84,8 +110,16 @@ class StudySession(models.Model):
 
 
 class SessionAnswer(models.Model):
-    session = models.ForeignKey(StudySession, on_delete=models.CASCADE, related_name='answers')
-    card = models.ForeignKey(Flashcard, on_delete=models.CASCADE, related_name='answers')
+    session = models.ForeignKey(
+        StudySession,
+        on_delete=models.CASCADE,
+        related_name='answers',
+    )
+    card = models.ForeignKey(
+        Flashcard,
+        on_delete=models.CASCADE,
+        related_name='answers',
+    )
     was_correct = models.BooleanField(null=True, blank=True)
     answered_at = models.DateTimeField(null=True, blank=True)
 
