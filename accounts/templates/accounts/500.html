@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Server Error{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>500 — Something Went Wrong</h2>
+  <p class="muted">An unexpected error occurred while processing your request. Please try again.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Back to Dashboard</a>
+</div>
+{% endblock %}
