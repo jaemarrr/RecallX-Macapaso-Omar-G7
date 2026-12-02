@@ -226,3 +226,9 @@ def study_summary(request, pk):
         'session': session,
         'answers': session.answers.select_related('card'),
     })
+
+
+# ---------- Temporary 500 test view (remove after screenshot) ----------
+
+def trigger_500_test(request):
+    raise RuntimeError("Intentional 500 error test for PD3 screenshot")
