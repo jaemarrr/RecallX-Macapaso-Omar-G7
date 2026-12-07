@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}404 - Page Not Found | RecallX{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 60px auto; text-align: center; padding: 36px; background: #ffffff; border-radius: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);">
+  <h1 style="font-size: 64px; margin: 0; color: #5b21b6; line-height: 1;">404</h1>
+  <h2 style="margin: 14px 0 8px; color: #1f2937;">Page Not Found</h2>
+  <p style="color: #6b7280; margin-bottom: 24px;">The page or deck you're looking for doesn't exist or may have been removed.</p>
+  <a href="{% url 'home' %}" style="display: inline-block; padding: 10px 22px; background: #5b21b6; color: #ffffff; border-radius: 8px; text-decoration: none; font-weight: 600;">Go to Home</a>
+</div>
+{% endblock %}
