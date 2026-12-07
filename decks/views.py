@@ -9,7 +9,7 @@ from accounts.decorators import role_required
 from accounts.models import Profile
 
 from .forms import DeckForm, FlashcardForm
-from .models import Deck, Flashcard, SessionAnswer, StudySession
+from .models import MAX_CARDS_PER_DECK, Deck, Flashcard, SessionAnswer, StudySession
 
 STUDENT = Profile.STUDENT
 ADMIN = Profile.ADMIN
@@ -105,11 +105,14 @@ def card_create(request, deck_pk):
     if request.method == 'POST':
         if form.is_valid():
             with transaction.atomic():
+                locked_deck = Deck.objects.select_for_update().get(pk=deck.pk)
+                if locked_deck.cards.count() >= MAX_CARDS_PER_DECK:
+                    messages.error(request, f'A deck can hold at most {MAX_CARDS_PER_DECK} cards.')
+                    return redirect('deck_detail', pk=deck.pk)
                 card = form.save(commit=False)
-                card.deck = deck
+                card.deck = locked_deck
                 card.save()
-                deck.updated_at = timezone.now()
-                deck.save(update_fields=['updated_at'])
+                Deck.objects.filter(pk=locked_deck.pk).update(updated_at=timezone.now())
             messages.success(request, 'Flashcard added.')
             if 'save_another' in request.POST:
                 return redirect('card_create', deck_pk=deck.pk)
@@ -126,8 +129,7 @@ def card_update(request, pk):
         if form.is_valid():
             with transaction.atomic():
                 form.save()
-                card.deck.updated_at = timezone.now()
-                card.deck.save(update_fields=['updated_at'])
+                Deck.objects.filter(pk=card.deck_id).update(updated_at=timezone.now())
             messages.success(request, 'Flashcard updated.')
             return redirect('deck_detail', pk=card.deck_id)
         messages.error(request, 'Could not update the flashcard. Check the errors below.')
