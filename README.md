@@ -8,10 +8,10 @@ Active-recall study app (Django + PostgreSQL/Supabase) deployed on Render.
 ## Test Accounts (For Evaluation)
 * **Student Role:**
   * Username: `erika`
-  * Password: `<erikagwapa>`
+  * Password: `erikagwapa`
 * **Admin Role:**
-  * Username: `<admin>`
-  * Password: `<omargwapo>`
+  * Username: `admin`
+  * Password: `omargwapo`
 
 ## Core Feature: Decks, Flashcards, and Study Sessions
 Students create decks, add flashcards, and run study sessions. Each session quizzes cards that are due (question first, reveal answer, mark "I got it" / "I missed it"). Answers move cards between Leitner boxes (1–5) and schedule the next review date. Admins view system statistics and can inspect or delete any deck.
